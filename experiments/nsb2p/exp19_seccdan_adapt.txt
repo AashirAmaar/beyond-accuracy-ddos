@@ -1,0 +1,9 @@
+# EXP19 plan §1.3: Sec-CDAN adaptation decision, from the mock. Attempt 2 (2026-12-01_EXP19_mock_attempt2_failed/
+# ..._final_seccdan_adapt_masked, commit f0e4848): T = adapt_s of one fit (seed 42, all, masked) = 444.6 s (main: 209.8 s).
+# 10 x T x 2 = 2.47 h <= 12 h -> raw is added; 10 x T = 1.24 h <= 24 h -> adapt_epochs unchanged (100).
+# Cost per adaptation epoch is fixed (sec_cdan._adapt: iter_per_epoch iterations over infinite source/target iterators),
+# so the larger sealed target set does not change it; T varies with the epoch at which early stopping on source
+# validation ends the adaptation. Re-checked on mock attempt 3 (2026-12-01_EXP19_mock_final_seccdan_adapt_masked, commit
+# d1c5374): T = 343.8 s (main 180.3 s; adaptation checkpoints trg epoch 15 / 3); 10 x T x 2 = 1.91 h -> same decision.
+adapt_epochs=100
+inputs=masked,raw

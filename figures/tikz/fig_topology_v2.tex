@@ -1,0 +1,102 @@
+% Fig. 1 (C01, T5; r9 P18): v2 simulation topology, IEEE style, one column. Facts from sim/p1b_v2.cc and
+% data/v2/scenarios.csv (EXP08 build_v2): access links 100 Mbps, 10 ms; router-server bottleneck 50 Mbps, 10 ms;
+% n_tcp in {5, 20}; n_voip = n_video in {3, 10}; TCP clients: long BulkSend, 200 Kbps OnOff on min(n_tcp, 3), Poisson
+% transfers; UDP flood N in {100, 300, 1000}, 0.5/1/2 Mbps nominal per node (x U[0.5, 1.5]), constant or bursty
+% (exp. on 0.2 s / off 0.3 s), 64- or 1024-byte packets; SYN flood N in {100, 300, 1000}, 50/100/200 SYN/s per node,
+% spoofed, 40-byte segments; server TCP sink with a half-open backlog of 128 (3 s); one attack kind per scenario;
+% 15 s simulated, 1-s windows.
+% r9 (2026-12-14): redrawn for one column (natural width <= 3.5 in, so \includegraphics[width=\columnwidth] does not
+% scale the fonts down: labels 8 pt, notes 7 pt); no in-image title and no frame (the caption carries the title).
+% Build: pdflatex fig_topology_v2.tex  (standalone).
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{mathptmx}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+\definecolor{benign}{HTML}{1F3B63}    % navy
+\definecolor{attack}{HTML}{C0392B}    % red; attack arrows also differ by line style from benign ones
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{fillg}{HTML}{EEF1F6}
+
+\tikzset{
+  >={Stealth[length=1.8mm]},
+  lbl/.style={font=\footnotesize, align=center, text=black, inner sep=1pt},
+  note/.style={font=\scriptsize, align=center, text=ink2, inner sep=1pt},
+  ben/.style={->, benign, line width=0.6pt},
+  att/.style={->, attack, line width=0.6pt, densely dotted},   % r13b (P20): dotted, so the UDP flood differs from benign traffic in greyscale
+  grp/.style={draw=ink2, rounded corners=2pt, dashed, line width=0.45pt, inner sep=2.5pt},
+  pics/pc/.style={code={
+    \draw[line width=0.45pt, fill=#1!12, draw=#1!80!black] (-0.19,-0.02) rectangle (0.19,0.24);
+    \fill[#1!45] (-0.145,0.025) rectangle (0.145,0.195);
+    \draw[line width=0.45pt, draw=#1!80!black] (0,-0.02) -- (0,-0.08);
+    \draw[line width=0.5pt, draw=#1!80!black] (-0.09,-0.08) -- (0.09,-0.08);
+  }},
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize]
+  % ---------------- server, bottleneck, router ----------------
+  \begin{scope}[shift={(0,5.55)}]
+    \draw[fill=fillg, draw=black!70, rounded corners=1pt, line width=0.55pt] (-0.21,-0.36) rectangle (0.21,0.36);
+    \foreach \y in {0.21,0.08,-0.05} \draw[black!55, line width=0.45pt] (-0.13,\y) -- (0.13,\y);
+    \fill[attack] (-0.1,-0.22) circle (0.03);
+    \coordinate (S) at (0,-0.36);
+  \end{scope}
+  \node[lbl, anchor=west] at (0.32,5.72) {\textbf{Destination server (victim)}};
+  \node[note, anchor=west, align=left] at (0.32,5.3) {TCP sink, half-open backlog of 128\\(3-s expiry); UDP sinks};
+
+  \node[draw=benign, fill=fillg, circle, minimum size=7mm, line width=0.7pt] (R) at (0,2.75) {};
+  \foreach \a in {0,90,180,270} \draw[benign, line width=0.6pt, ->] ($(R.center)+(\a:0.24)$) -- ++(\a+180:0.17);
+  \node[lbl, anchor=north east] at ($(R.south west)+(0.02,0.0)$) {\textbf{Router}};
+
+  \draw[line width=2pt, black!75] (R.north) -- (S);
+  \node[note, anchor=east, align=right, text=black] at (-0.2,4.85) {\textbf{Bottleneck link}\\50 Mbps, 10 ms};
+
+  % ---------------- benign TCP clients (left) ----------------
+  \foreach \i/\y in {1/3.75, 2/3.3} { \pic at (-1.65,\y) {pc=benign}; \coordinate (T\i) at (-1.44,\y+0.1); }
+  \node[font=\scriptsize, benign] at (-1.65,2.97) {$\vdots$};
+  \pic at (-1.65,2.45) {pc=benign}; \coordinate (T3) at (-1.44,2.55);
+  \node[grp, fit={(-1.9,2.33) (-1.4,4.03)}] (TG) {};
+  \foreach \i in {1,2,3} \draw[ben] (T\i) to[out=0, in=180] (R.west);
+  \node[lbl, anchor=north east, align=right] at (-2.08,4.12) {\textbf{Benign TCP}\\$n_\mathrm{tcp}\in\{5,20\}$};
+  \node[note, anchor=north east, align=right] at (-2.08,3.4) {long bulk transfers\\+ Poisson finite\\transfers ($\lambda=0.3\,\mathrm{s}^{-1}$,\\Pareto sizes)\\+ 200 Kbps on/off\\on up to 3 clients};
+
+  % ---------------- attackers (right) ----------------
+  \foreach \i/\y in {1/4.15, 2/3.75} { \pic at (1.65,\y) {pc=attack}; \coordinate (U\i) at (1.44,\y+0.1); }
+  \node[font=\scriptsize, attack] at (1.65,3.45) {$\vdots$};
+  \pic at (1.65,3.0) {pc=attack}; \coordinate (U3) at (1.44,3.1);
+  \node[grp, draw=attack, fit={(1.4,2.88) (1.9,4.43)}] (UG) {};
+  \foreach \i in {1,2,3} \draw[att] (U\i) to[out=180, in=20] (R.east);
+  \node[lbl, anchor=north west, align=left] at (2.08,4.48) {\textbf{UDP flood}};
+  \node[note, anchor=north west, align=left] at (2.08,4.12) {$N\in\{100,300,1000\}$\\0.5, 1 or 2 Mbps per\\node (nominal);\\constant or bursty;\\64- or 1024-B packets};
+
+  \foreach \i/\y in {1/2.25, 2/1.85} { \pic at (1.65,\y) {pc=attack}; \coordinate (Y\i) at (1.44,\y+0.1); }
+  \node[font=\scriptsize, attack] at (1.65,1.55) {$\vdots$};
+  \pic at (1.65,1.1) {pc=attack}; \coordinate (Y3) at (1.44,1.2);
+  \node[grp, draw=attack, fit={(1.4,0.98) (1.9,2.53)}] (YG) {};
+  \foreach \i in {1,2,3} \draw[att, dashed] (Y\i) to[out=180, in=-20] (R.east);
+  \node[lbl, anchor=north west, align=left] at (2.08,2.58) {\textbf{SYN flood}};
+  \node[note, anchor=north west, align=left] at (2.08,2.22) {$N\in\{100,300,1000\}$\\50, 100 or 200 spoofed\\SYN/s per node;\\40-B segments};
+
+  % ---------------- benign UDP (bottom) ----------------
+  \foreach \x/\c in {-1.85/V1, -1.35/V2} { \pic at (\x,0.4) {pc=benign}; \coordinate (\c) at (\x,0.64); }
+  \node[font=\scriptsize, benign] at (-0.95,0.48) {$\cdots$};
+  \foreach \x/\c in {0.15/D1, 0.65/D2} { \pic at (\x,0.4) {pc=benign}; \coordinate (\c) at (\x,0.64); }
+  \node[font=\scriptsize, benign] at (1.05,0.48) {$\cdots$};
+  \node[grp, fit={(-2.1,0.28) (-0.7,0.68)}] (VG) {};
+  \node[grp, fit={(-0.1,0.28) (1.3,0.68)}] (DG) {};
+  \foreach \c in {V1,V2,D1,D2} \draw[ben] (\c) to[out=90, in=-90] ($(R.south)+(0,-0.3)$) -- (R.south);
+  \node[note, anchor=north] at (VG.south) {VoIP (TGax)};
+  \node[note, anchor=north, align=center] at (DG.south) {video (TGax,\\0.5--2 Mbps)};
+  \node[lbl, anchor=north] at (-0.35,-0.42) {\textbf{Benign UDP}: $n_\mathrm{voip}=n_\mathrm{video}\in\{3,10\}$};
+
+  % ---------------- shared facts and legend ----------------
+  \node[note, anchor=north, align=center] at (0,-0.84) {access links of every host: 100 Mbps, 10 ms\\one attack kind (UDP or SYN) per scenario\\15 s simulated, 1-s windows; 216 configurations $\times$ 2 seeds};
+  \begin{scope}[shift={(-2.75,-2.04)}]
+    \draw[ben] (0,0) -- (0.5,0); \node[note, anchor=west] at (0.55,0) {benign traffic};
+    \draw[att] (2.05,0) -- (2.55,0); \node[note, anchor=west] at (2.6,0) {UDP flood};
+    \draw[att, dashed] (3.85,0) -- (4.35,0); \node[note, anchor=west] at (4.4,0) {SYN flood};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

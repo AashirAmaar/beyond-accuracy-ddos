@@ -1,0 +1,9 @@
+[Unit]
+Description=Paper 1B long jobs (all together at most 10 GB; AGENTS.md section 9, rule of 2026-11-27)
+
+[Slice]
+# Every long job of this repository runs as a transient unit in this slice (analysis/lanes/job.sh). The kernel
+# enforces the sum; a job above its own MemoryMax or above this one is killed inside the slice, never the terminal.
+# Install: install -Dm644 analysis/lanes/p1b.slice ~/.config/systemd/user/p1b.slice && systemctl --user daemon-reload
+MemoryMax=10G
+MemorySwapMax=0
