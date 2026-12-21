@@ -5,6 +5,19 @@ development repository (column *commit*); this public repository is a snapshot o
 Later stages read earlier runs by folder name under `results/`, so keep the folder names when re-running.
 Paths are shown relative to the repository root; `python` is `.venv/bin/python` (or `.venv-dl/bin/python` for PyTorch stages).
 
+The NS3-DDoSBench v2 and v3 data are on Zenodo, "NS3-DDoSBench v2 and v3: Simulated DDoS Flow Records and Gateway Packet Captures with Recorded Generating Factors", DOI
+[10.5281/zenodo.25371754](https://doi.org/10.5281/zenodo.25371754). Place them as follows: `NS3-DDoSBench_v2_records.parquet` as
+`data/v2/v2.parquet` and `NS3-DDoSBench_v2_scenarios.csv` as `data/v2/scenarios.csv`; extract the v3 tars into the run
+folders that the generation runs below produced, dropping the top folder of each tar:
+```
+mkdir -p results/2026-11-25_EXP15_nsb2p_dev results/2026-11-26_EXP15_nsb2p_sealed
+tar -xf NS3-DDoSBench_v3_dev.tar -C results/2026-11-25_EXP15_nsb2p_dev --strip-components=1
+tar -xf NS3-DDoSBench_v3_sealed.tar -C results/2026-11-26_EXP15_nsb2p_sealed --strip-components=1
+(cd results/2026-11-25_EXP15_nsb2p_dev && sha256sum -c --quiet SHA256SUMS)
+(cd results/2026-11-26_EXP15_nsb2p_sealed && sha256sum -c --quiet SHA256SUMS)
+```
+The v3 files can also be regenerated with the two `EXP15_nsb2p` generation runs below.
+
 | Run folder | Commit | Stages |
 |---|---|---|
 | `2026-11-16_EXP01_generator_checks` | `6bbc8e7` | flows, exp01 |

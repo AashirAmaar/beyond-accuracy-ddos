@@ -17,11 +17,12 @@ Limits in ML-Based DDoS Detection* (A. Amaar, X. Li, A. Irshad, F. Rustam; under
 | Data | Where | Used for |
 |---|---|---|
 | NS3-DDoSBench (released version) and its hard-UDP extension | https://github.com/AashirAmaar/NS3-DDoSBench | RQ-A to RQ6 |
-| NS3-DDoSBench v2 | Zenodo, DOI [to be added] | RQ-A, RQ1, RQ2, RQ4–RQ6 |
-| NS3-DDoSBench v3 (packet captures; development and sealed parts) | Zenodo, DOI [to be added] | CARD |
+| NS3-DDoSBench v2 | Zenodo, DOI [10.5281/zenodo.25371754](https://doi.org/10.5281/zenodo.25371754) | RQ-A, RQ1, RQ2, RQ4–RQ6 |
+| NS3-DDoSBench v3 (packet captures; development and sealed parts) | Zenodo, DOI [10.5281/zenodo.25371754](https://doi.org/10.5281/zenodo.25371754) | CARD |
 | Per-scenario outputs of the released version (with addresses and ports) | regenerated with NS3-DDoSBench's `generator/run_benchmark.py` | generator checks (`flows`, `exp01`, `exp01b`) |
 | CIC-DDoS2019 flow records and packet captures | Canadian Institute for Cybersecurity, https://www.unb.ca/cic/datasets/ddos-2019.html | RQ-A, RQ1, CARD |
 
+Both v2 and v3 are in one Zenodo record, "NS3-DDoSBench v2 and v3: Simulated DDoS Flow Records and Gateway Packet Captures with Recorded Generating Factors" (https://doi.org/10.5281/zenodo.25371754).
 The v3 sealed part was used once, as this paper's sealed test of CARD.
 
 The **v2 and v3 generators and grid files are in this repository**: `sim/p1b_v2.cc` and `analysis/v2_generate.py`
@@ -97,6 +98,7 @@ The sealed scenarios of v3 are read only with the SHA-256 of `experiments/nsb2p/
 
 ## Citation
 
-Please cite the paper (reference to be added on publication) and the dataset records on Zenodo.
+Please cite the paper (reference to be added on publication) and the dataset record on Zenodo,
+"NS3-DDoSBench v2 and v3: Simulated DDoS Flow Records and Gateway Packet Captures with Recorded Generating Factors", DOI 10.5281/zenodo.25371754.
 
 `CHANGES.md` states how this repository was derived from the development repository.

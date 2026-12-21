@@ -53,3 +53,7 @@ the data) and `experiments/nsb2p/CRITERIA.md` and `preregistration/` (the sealed
 - Comments in `analysis/common.py`, `figures.py`, `shap_s4.py`, `tables.py` and `transfer.py` cite the excluded Colab
   export by line number.
 - `analysis/exp18_cic.py` defaults `--data` to the authors' external drive (`/mnt/jesis/CICDDoS2019`); pass `--data`.
+
+**Later changes:**
+- 2026-12-21: Zenodo DOI 10.5281/zenodo.25371754 and record title added to `README.md`; `REPRODUCE.md` says where
+  to place the v2 files and how to extract the v3 tars into their run folders.
